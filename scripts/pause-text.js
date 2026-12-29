@@ -73,7 +73,7 @@ function setImage(pauseElement) {
     pauseImg.hidden = true;
   } else {
     const imgOpacity = setting("imgOpacity") / 100;
-    const imgRotationSpeed = setting("speedRotation");
+    const imgRotationSpeed = Number(setting("speedRotation"));
     const imgRotationReversed = setting("reverseRotation");
 
     // Change the properties of the image to display it with the settings made
@@ -82,15 +82,12 @@ function setImage(pauseElement) {
     pauseImg.style.width = `${imgWidth}px`;
     pauseImg.style.height = `${imgHeight}px`;
     pauseImg.style.rotate = `${setting("initRotation")}deg`;
-    if (imgRotationSpeed > 0) {
-      pauseImg.classList.add("fa-spin");
-      pauseImg.style.cssText += `--fa-animation-duration: ${imgRotationSpeed}s`;
-      if (imgRotationReversed) {
-        pauseImg.style.cssText += `--fa-animation-direction: reverse`;
-      }
-    } else {
-      pauseImg.style.cssText += `--fa-animation-duration: 0s`;
-    }
+    // The pause image can have its own animation rule that ignores Font Awesome variables.
+    const spinning = Number.isFinite(imgRotationSpeed) && imgRotationSpeed > 0;
+    pauseImg.classList.toggle("fa-spin", spinning);
+    pauseImg.style.animationName = spinning ? "" : "none";
+    pauseImg.style.animationDuration = spinning ? `${imgRotationSpeed}s` : "0s";
+    pauseImg.style.animationDirection = imgRotationReversed ? "reverse" : "normal";
   }
 }
 
